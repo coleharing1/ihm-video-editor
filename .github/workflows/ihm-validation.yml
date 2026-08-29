@@ -1,0 +1,46 @@
+name: IHM validation
+
+on:
+  push:
+    branches:
+      - ihm/develop
+      - "ihm/**"
+  pull_request:
+    branches:
+      - ihm/develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ihm-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Configure web build
+        run: cp apps/web/.env.example apps/web/.env
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type and source checks
+        run: npm run check
+
+      - name: Build web editor
+        run: npm run build

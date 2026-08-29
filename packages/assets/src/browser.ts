@@ -11,6 +11,13 @@ import { assetName } from './types';
 import type { AssetLibrary, ImportResult } from './library';
 import type { Asset } from './types';
 
+interface SaveFilePickerWindow extends Window {
+	showSaveFilePicker?(options?: {
+		suggestedName?: string;
+		types?: Array<{ description?: string; accept: Record<string, string[]> }>;
+	}): Promise<FileSystemFileHandle>;
+}
+
 /** Opens the file picker; resolves to what was picked ([] on cancel). */
 export function pickFiles(options: { multiple?: boolean; accept?: string } = {}): Promise<File[]> {
 	return new Promise((resolve) => {
@@ -62,7 +69,9 @@ export async function saveAssetAs(asset: Pick<Asset, 'handle' | 'mimeType' | 'pa
 
 	let target: FileSystemFileHandle;
 	try {
-		target = await window.showSaveFilePicker({
+		const saveFilePicker = (window as SaveFilePickerWindow).showSaveFilePicker;
+		if (!saveFilePicker) throw new Error('The File System Access API is not available in this browser.');
+		target = await saveFilePicker.call(window, {
 			suggestedName,
 			...(extension && asset.mimeType.includes('/')
 				? { types: [{ description: asset.mimeType, accept: { [asset.mimeType]: [extension] } as Record<`${string}/${string}`, `.${string}`[]> }] }

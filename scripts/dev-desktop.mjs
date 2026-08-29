@@ -5,7 +5,7 @@
 // One command to develop the desktop app from source. It:
 //   1. builds the CLI, so a linked `dapi` (see symlink:create) runs the
 //      latest code and the app's headless server matches it;
-//   2. starts the web dev server (Vite on :5173), first reclaiming the port
+//   2. starts the web dev server (Vite on :5173 by default), first reclaiming the port
 //      from a Vite left behind by an earlier run that did not come down;
 //   3. waits for that server, then launches Electron, which loads it.
 // Ctrl-C tears the whole tree down.
@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BIN = join(ROOT, "node_modules", ".bin");
-const DEV_PORT = 5173;
+const DEV_PORT = Number(process.env.DIFFUSION_DEV_PORT ?? "5173");
 const DEV_URL = `http://localhost:${DEV_PORT}`;
 const children = [];
 let shuttingDown = false;
@@ -140,10 +140,10 @@ execFileSync("npm", ["run", "build", "--workspace=@diffusionstudio/cli"], { stdi
 // 2. Start the web dev server, on a port that is free.
 await reclaimPort(DEV_PORT);
 console.log("[dev:desktop] starting web dev server…");
-run("web", "vite", [], join(ROOT, "apps", "web"));
+run("web", "vite", ["--port", String(DEV_PORT)], join(ROOT, "apps", "web"));
 
 // 3. Once it is up, build the desktop app (blocking, mirrors its `dev`
-// script) and launch Electron, which loads :5173.
+// script) and launch Electron, which loads the selected development port.
 try {
   await waitForServer(DEV_URL);
 } catch (err) {

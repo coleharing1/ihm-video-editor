@@ -227,6 +227,12 @@ cp apps/web/.env.example apps/web/.env   # required: the app won't run without i
 npm run dev
 ```
 
+If port 5173 is already owned by another local project, choose a development port without stopping that process:
+
+```sh
+DIFFUSION_DEV_PORT=5193 npm run dev:desktop
+```
+
 To put `dapi` on your PATH (macOS/Homebrew layout; adjust the link target for other setups), link it once:
 
 ```sh

@@ -42,7 +42,8 @@ import {
 import type { DeepLinkChannel } from "./main-channels";
 import type { LogEntry } from "@diffusionstudio/cli/protocol";
 
-const DEV_URL = "http://localhost:5173";
+const DEV_PORT = process.env.DIFFUSION_DEV_PORT ?? "5173";
+const DEV_URL = `http://localhost:${DEV_PORT}`;
 const AUTH_PROTOCOL = "diffusion";
 const MACOS_CORNER_RADIUS = 18;
 const MACOS_BACKDROP = { blur: 80, red: 0.07, green: 0.07, blue: 0.07, alpha: 0.9 };
